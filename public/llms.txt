@@ -1,0 +1,15 @@
+# PortalFit
+
+> 100% client-side Next.js web utility that compresses photos and PDFs to fit strict portal upload limits (KB/MB file size) with zero server uploads, no login, and no watermarks.
+
+## Key Capabilities
+- **100% In-Browser Privacy**: All file parsing, rendering, and compression run locally using HTML5 `<canvas>`, `pdfjs-dist` (local worker), `pdf-lib`, and `heic2any`. Files never leave the user's device.
+- **Supported Input Formats**: JPG, PNG, WebP, HEIC/HEIF (iOS/Apple photos), and multi-page PDFs (drag-and-drop, file picker, or `Ctrl+V` paste).
+- **Editable Page Queue**: Reorder pages (drag-and-drop or up/down), rotate 90° clockwise, and delete individual pages or images.
+- **Exact-Size Binary-Search Compression**: Binary-searches JPEG quality (`0.15` to `0.95`) and steps down resolution (`150 → 110 → 85 DPI`) only when needed to stay under the target KB/MB limit (with optional minimum size bounds).
+- **Output Formats**: Combined multi-page `PDF` or single-image `JPG`, with before/after size comparison, inline preview, and one-click download.
+
+## Links
+- App: `/`
+- Sitemap: `/sitemap.xml`
+- Robots: `/robots.txt`
