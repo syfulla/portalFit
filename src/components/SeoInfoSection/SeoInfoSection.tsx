@@ -1,8 +1,8 @@
 import type { JSX } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Files, Gauge, Wand2 } from "lucide-react";
 import type { FaqItem } from "@/types/portalfit";
 
-const FAQ_ITEMS: readonly FaqItem[] = [
+export const FAQ_ITEMS: readonly FaqItem[] = [
   {
     question: "Do my files ever leave my device?",
     answer:
@@ -24,10 +24,10 @@ export function SeoInfoSection(): JSX.Element {
   return (
     <section
       aria-labelledby="about-portalfit"
-      className="mx-auto w-full max-w-6xl border-t border-slate-200 px-4 py-10 sm:px-6"
+      className="w-full"
     >
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 items-start">
-        <div className="space-y-3">
+      <div className="space-y-6">
+        <div className="max-w-2xl space-y-2">
           <h2
             id="about-portalfit"
             className="text-base font-semibold text-slate-900"
@@ -35,47 +35,74 @@ export function SeoInfoSection(): JSX.Element {
             Built for Strict Government, Visa, University &amp; Job Portals
           </h2>
           <p className="text-sm leading-relaxed text-slate-600">
-            Many application portals reject uploads that exceed an exact KB or
-            MB threshold—such as PDFs under 500 KB, scanned forms under 2 MB, or
-            ID photos under 200 KB. PortalFit uses an in-browser binary-search
-            compressor to hit your target size as closely as possible without
-            going over, keeping text and details sharp.
+            Hit exact KB or MB upload thresholds—such as PDFs under 500 KB,
+            scanned forms under 2 MB, or ID photos under 200 KB—using
+            in-browser binary-search compression that keeps text crisp.
           </p>
-          <ul className="space-y-1.5 text-sm text-slate-600 list-disc pl-5">
-            <li>
-              Combine mixed JPG, PNG, WebP, HEIC photos, and PDF pages into one
-              ordered PDF.
-            </li>
-            <li>
-              Reorder pages, rotate sideways scans 90°, crop, and apply Clean
-              Scan before compressing.
-            </li>
-            <li>
-              Optional minimum file size support for portals that enforce a
-              range (e.g., 50 KB – 200 KB).
-            </li>
-          </ul>
         </div>
 
-        <div className="space-y-3">
-          <h2 className="text-base font-semibold text-slate-900">
-            Frequently Asked Questions
-          </h2>
-          <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
-            {FAQ_ITEMS.map((item) => (
-              <details key={item.question} className="group px-4 py-3 text-sm">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-medium text-slate-800 [&::-webkit-details-marker]:hidden">
-                  <span>{item.question}</span>
-                  <ChevronDown className="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-150 group-open:rotate-180" />
-                </summary>
-                <p className="mt-2 text-slate-600 leading-relaxed">
-                  {item.answer}
-                </p>
-              </details>
-            ))}
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+            <div className="mb-2.5 flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+              <Files className="h-4 w-4" />
+            </div>
+            <h3 className="text-sm font-semibold text-slate-900">
+              Mix Photos &amp; PDFs
+            </h3>
+            <p className="mt-1 text-xs leading-relaxed text-slate-600">
+              Combine JPG, PNG, WebP, HEIC photos, and PDF pages into one
+              ordered PDF or single JPG.
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+            <div className="mb-2.5 flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+              <Wand2 className="h-4 w-4" />
+            </div>
+            <h3 className="text-sm font-semibold text-slate-900">
+              Clean Scan &amp; Crop
+            </h3>
+            <p className="mt-1 text-xs leading-relaxed text-slate-600">
+              Reorder pages, rotate sideways scans 90°, crop edges, and apply
+              Clean Scan to boost text contrast.
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+            <div className="mb-2.5 flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+              <Gauge className="h-4 w-4" />
+            </div>
+            <h3 className="text-sm font-semibold text-slate-900">
+              Exact KB/MB Ranges
+            </h3>
+            <p className="mt-1 text-xs leading-relaxed text-slate-600">
+              Target strict maximum limits or min–max ranges (e.g., 50 KB – 200
+              KB) and exact pixel dimensions.
+            </p>
           </div>
         </div>
       </div>
     </section>
+  );
+}
+
+export function FaqAccordion(): JSX.Element {
+  return (
+    <div className="space-y-3">
+      <h2 className="text-sm font-semibold text-slate-800">
+        Frequently Asked Questions
+      </h2>
+      <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-slate-50/50">
+        {FAQ_ITEMS.map((item) => (
+          <details key={item.question} className="group px-4 py-3 text-sm">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-medium text-slate-800 [&::-webkit-details-marker]:hidden">
+              <span>{item.question}</span>
+              <ChevronDown className="h-4 w-4 shrink-0 text-slate-400 transition-transform duration-150 group-open:rotate-180" />
+            </summary>
+            <p className="mt-2 text-slate-600 leading-relaxed">{item.answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
   );
 }

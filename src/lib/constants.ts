@@ -6,7 +6,7 @@ export const APP_TAGLINE =
 export const PRIVACY_BADGE_TEXT =
   "100% in-browser — your files never leave your device.";
 export const DISCLAIMER_TEXT =
-  "PortalFit is provided as-is without warranty. Always preview your compressed file to verify text legibility and portal requirements before submitting official documents.";
+  "Runs 100% locally in your browser — please preview your compressed file to confirm readability before submitting.";
 
 export const ACCEPTED_IMAGE_MIME_TYPES = [
   "image/jpeg",

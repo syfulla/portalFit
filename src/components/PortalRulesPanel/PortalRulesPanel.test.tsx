@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { PortalRulesPanel } from "./PortalRulesPanel";
 
 describe("PortalRulesPanel", () => {
-  it("disables Fit & Compress when empty, applies presets, and shows format-specific controls", () => {
+  it("disables Fit & Compress when empty, applies presets, and toggles More options", () => {
     const onCompress = vi.fn();
     const onApplyPreset = vi.fn();
     const onTwoOnOneChange = vi.fn();
@@ -42,15 +42,18 @@ describe("PortalRulesPanel", () => {
     expect(
       screen.getByRole("button", { name: /Fit & Compress/i })
     ).toBeDisabled();
-    expect(
-      screen.getByText(/2-on-1 Page Layout \(ID Front \+ Back\)/i)
-    ).toBeInTheDocument();
 
     fireEvent.click(screen.getByText("Passport Photo"));
     expect(onApplyPreset).toHaveBeenCalledTimes(1);
 
+    fireEvent.click(screen.getByRole("button", { name: /More options/i }));
+    expect(
+      screen.getByText(/2-on-1 Page Layout \(ID Front \+ Back\)/i)
+    ).toBeInTheDocument();
+
     rerender(
       <PortalRulesPanel
+        hidePresets={true}
         activePresetId="passport-600"
         onApplyPreset={onApplyPreset}
         format="jpg"
@@ -80,6 +83,7 @@ describe("PortalRulesPanel", () => {
       />
     );
 
+    expect(screen.queryByText("Quick Presets")).not.toBeInTheDocument();
     expect(screen.getByLabelText("Width in pixels")).toHaveValue(600);
     expect(screen.getByLabelText("Height in pixels")).toHaveValue(600);
     expect(

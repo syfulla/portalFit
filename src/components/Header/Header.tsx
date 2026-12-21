@@ -61,6 +61,16 @@ export function Header({ activeSlug }: HeaderProps): JSX.Element {
               </Link>
             );
           })}
+          <Link
+            href="/about"
+            className={`ml-auto shrink-0 rounded-md px-2.5 py-1 font-medium transition-colors ${
+              activeSlug === "about"
+                ? "bg-indigo-600 text-white"
+                : "text-slate-600 hover:bg-white hover:text-slate-900"
+            }`}
+          >
+            About &amp; FAQ
+          </Link>
         </div>
       </nav>
     </header>

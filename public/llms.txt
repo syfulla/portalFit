@@ -15,5 +15,6 @@
 - Compress PDF Under 500 KB: `/compress-pdf-under-500kb`
 - Passport Photo Resizer (600×600 px, < 200 KB): `/passport-photo-resizer`
 - ID Card Front & Back on 1 PDF Page (< 1 MB): `/id-card-front-back-pdf`
+- About & FAQ: `/about`
 - Sitemap: `/sitemap.xml`
 - Robots: `/robots.txt`
