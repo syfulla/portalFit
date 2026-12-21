@@ -1,6 +1,34 @@
 export type OutputFormat = "pdf" | "jpg";
 export type SizeUnit = "KB" | "MB";
 export type RotationAngle = 0 | 90 | 180 | 270;
+export type ProgressCallback = (message: string) => void;
+
+export interface IngestResult {
+  items: QueueItem[];
+  skipped: string[];
+}
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface WebAppJsonLd {
+  "@context": "https://schema.org";
+  "@type": "WebApplication";
+  name: string;
+  url: string;
+  description: string;
+  applicationCategory: string;
+  operatingSystem: string;
+  browserRequirements: string;
+  offers: {
+    "@type": "Offer";
+    price: string;
+    priceCurrency: string;
+  };
+  featureList: readonly string[];
+}
 
 export interface NormalizedCrop {
   /** Normalized 0..1 coordinates relative to the unrotated image */

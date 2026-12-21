@@ -1,4 +1,4 @@
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, type PDFImage, type PDFPage } from "pdf-lib";
 import type {
   CompressionTarget,
   ExactDimensions,
@@ -153,13 +153,13 @@ async function renderToJpegBytes(
 }
 
 function drawFittedInSlot(
-  page: ReturnType<PDFDocument["addPage"]>,
-  embeddedImage: Awaited<ReturnType<PDFDocument["embedJpg"]>>,
+  page: PDFPage,
+  embeddedImage: PDFImage,
   slotX: number,
   slotY: number,
   slotW: number,
   slotH: number
-) {
+): void {
   const ratio = Math.min(
     slotW / embeddedImage.width,
     slotH / embeddedImage.height

@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type JSX } from "react";
 import { X, Crop, RotateCcw } from "lucide-react";
-import { NormalizedCrop, QueueItem } from "@/types/portalfit";
+import type { NormalizedCrop, QueueItem } from "@/types/portalfit";
 
-interface CropModalProps {
+export interface CropModalProps {
   item: QueueItem;
   onSave: (id: string, crop: NormalizedCrop | undefined) => void;
   onClose: () => void;
@@ -12,7 +12,11 @@ interface CropModalProps {
 
 const DEFAULT_CROP: NormalizedCrop = { x: 0, y: 0, width: 1, height: 1 };
 
-export function CropModal({ item, onSave, onClose }: CropModalProps) {
+export function CropModal({
+  item,
+  onSave,
+  onClose,
+}: CropModalProps): JSX.Element {
   const [crop, setCrop] = useState<NormalizedCrop>(item.crop ?? DEFAULT_CROP);
 
   const setX = (nextX: number) => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type JSX } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -10,10 +10,10 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { CompressionResult } from "@/types/portalfit";
+import type { CompressionResult } from "@/types/portalfit";
 import { formatBytes } from "@/lib/ingest";
 
-interface ResultPanelProps {
+export interface ResultPanelProps {
   result: CompressionResult;
   onDownload: () => void;
 }
@@ -22,7 +22,10 @@ const MIN_ZOOM = 100;
 const MAX_ZOOM = 300;
 const ZOOM_STEP = 50;
 
-export function ResultPanel({ result, onDownload }: ResultPanelProps) {
+export function ResultPanel({
+  result,
+  onDownload,
+}: ResultPanelProps): JSX.Element {
   const [zoomPercent, setZoomPercent] = useState(100);
   const [expanded, setExpanded] = useState(false);
 

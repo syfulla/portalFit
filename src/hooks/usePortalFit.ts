@@ -22,7 +22,50 @@ import {
   UNSUPPORTED_FILES_HINT,
 } from "@/lib/constants";
 
-export function usePortalFit(initialPresetId?: string) {
+export interface UsePortalFitReturn {
+  items: QueueItem[];
+  totalQueueBytes: number;
+  isIngesting: boolean;
+  ingestMessage: string | null;
+  error: string | null;
+  activePresetId: string | null;
+  applyPreset: (preset: PortalPreset) => void;
+  format: OutputFormat;
+  setFormat: (next: OutputFormat) => void;
+  maxSizeValue: string;
+  setMaxSizeValue: (next: string) => void;
+  maxSizeUnit: SizeUnit;
+  setMaxSizeUnit: (next: SizeUnit) => void;
+  showMinSize: boolean;
+  toggleMinSize: () => void;
+  minSizeValue: string;
+  setMinSizeValue: (next: string) => void;
+  minSizeUnit: SizeUnit;
+  setMinSizeUnit: (next: SizeUnit) => void;
+  targetWidthPx: string;
+  setTargetWidthPx: (next: string) => void;
+  targetHeightPx: string;
+  setTargetHeightPx: (next: string) => void;
+  twoOnOne: boolean;
+  setTwoOnOne: (next: boolean) => void;
+  croppingItem: QueueItem | null;
+  openCrop: (id: string) => void;
+  closeCrop: () => void;
+  isCompressing: boolean;
+  compressMessage: string | null;
+  result: CompressionResult | null;
+  handleFilesSelected: (files: File[]) => Promise<void>;
+  handleMove: (fromIndex: number, toIndex: number) => void;
+  handleRotate: (id: string) => void;
+  handleToggleCleanScan: (id: string) => void;
+  handleSaveCrop: (id: string, crop: NormalizedCrop | undefined) => void;
+  handleDelete: (id: string) => void;
+  handleClearAll: () => void;
+  handleCompress: () => Promise<void>;
+  handleDownload: () => void;
+}
+
+export function usePortalFit(initialPresetId?: string): UsePortalFitReturn {
   const initialPreset = initialPresetId
     ? PORTAL_PRESETS.find((p) => p.id === initialPresetId)
     : undefined;

@@ -1,6 +1,8 @@
+import type { JSX } from "react";
 import { ChevronDown } from "lucide-react";
+import type { FaqItem } from "@/types/portalfit";
 
-const FAQ_ITEMS = [
+const FAQ_ITEMS: readonly FaqItem[] = [
   {
     question: "Do my files ever leave my device?",
     answer:
@@ -18,7 +20,7 @@ const FAQ_ITEMS = [
   },
 ] as const;
 
-export function SeoInfoSection() {
+export function SeoInfoSection(): JSX.Element {
   return (
     <section
       aria-labelledby="about-portalfit"

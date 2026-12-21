@@ -1,5 +1,6 @@
 "use client";
 
+import type { JSX } from "react";
 import { AlertTriangle } from "lucide-react";
 import { Header } from "@/components/Header/Header";
 import { Dropzone } from "@/components/Dropzone/Dropzone";
@@ -11,7 +12,7 @@ import { CropModal } from "@/components/CropModal/CropModal";
 import { usePortalFit } from "@/hooks/usePortalFit";
 import { DISCLAIMER_TEXT } from "@/lib/constants";
 
-interface PortalFitWorkspaceProps {
+export interface PortalFitWorkspaceProps {
   initialPresetId?: string;
   activeSlug?: string;
   heading?: string;
@@ -23,7 +24,7 @@ export function PortalFitWorkspace({
   activeSlug,
   heading,
   subheading,
-}: PortalFitWorkspaceProps) {
+}: PortalFitWorkspaceProps): JSX.Element {
   const {
     items,
     totalQueueBytes,
