@@ -8,6 +8,13 @@ import {
   isSupportedImage,
 } from "../src/lib/fileTypes.ts";
 import { findBestFitCandidate } from "../src/lib/sizeSearch.ts";
+import {
+  applyCleanScanPixels,
+  computeCoverRect,
+  pairForTwoOnOne,
+  resolveCropRect,
+} from "../src/lib/imageTransforms.ts";
+import { PORTAL_PRESETS } from "../src/lib/constants.ts";
 
 test("toBytes converts KB and MB accurately and guards invalid inputs", () => {
   assert.equal(toBytes(200, "KB"), 200 * 1024);
@@ -133,4 +140,58 @@ test("findBestFitCandidate sets belowMinWarning when max quality output is under
   assert.equal(result.exceededMaxWarning, false);
   assert.equal(result.belowMinWarning, true);
   assert.ok(progressMessages.length > 0);
+});
+
+test("applyCleanScanPixels brightens paper background and keeps dark ink dark", () => {
+  // Pixel 0: shadowed off-white paper (190, 190, 190, 255)
+  // Pixel 1: dark ink text (35, 35, 35, 255)
+  const pixels = new Uint8ClampedArray([190, 190, 190, 255, 35, 35, 35, 255]);
+  applyCleanScanPixels(pixels);
+
+  assert.ok(pixels[0] >= 240, `Expected paper lifted >= 240, got ${pixels[0]}`);
+  assert.ok(pixels[4] <= 40, `Expected dark ink <= 40, got ${pixels[4]}`);
+  assert.equal(pixels[3], 255);
+  assert.equal(pixels[7], 255);
+});
+
+test("resolveCropRect and computeCoverRect calculate accurate pixel regions", () => {
+  assert.deepEqual(resolveCropRect(1000, 800), {
+    sx: 0,
+    sy: 0,
+    sw: 1000,
+    sh: 800,
+  });
+
+  assert.deepEqual(
+    resolveCropRect(1000, 800, { x: 0.1, y: 0.25, width: 0.5, height: 0.5 }),
+    { sx: 100, sy: 200, sw: 500, sh: 400 }
+  );
+
+  // Landscape 1200x800 cropped to 1:1 square (600x600)
+  assert.deepEqual(computeCoverRect(1200, 800, 600, 600), {
+    sx: 200,
+    sy: 0,
+    sw: 800,
+    sh: 800,
+  });
+});
+
+test("pairForTwoOnOne pairs items 2 per page and handles odd counts", () => {
+  assert.deepEqual(pairForTwoOnOne(["front", "back", "extra"]), [
+    ["front", "back"],
+    ["extra", null],
+  ]);
+});
+
+test("PORTAL_PRESETS includes all 4 expected quick presets", () => {
+  assert.equal(PORTAL_PRESETS.length, 4);
+  const passport = PORTAL_PRESETS.find((p) => p.id === "passport-600");
+  assert.ok(passport);
+  assert.equal(passport.format, "jpg");
+  assert.deepEqual(passport.exactDimensions, { width: "600", height: "600" });
+
+  const idCard = PORTAL_PRESETS.find((p) => p.id === "id-2on1");
+  assert.ok(idCard);
+  assert.equal(idCard.format, "pdf");
+  assert.equal(idCard.twoOnOne, true);
 });

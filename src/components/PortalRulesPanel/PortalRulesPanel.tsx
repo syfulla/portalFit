@@ -1,10 +1,19 @@
 "use client";
 
-import { FileText, Image as ImageIcon, Loader2, Sparkles } from "lucide-react";
-import { OutputFormat, SizeUnit } from "@/types/portalfit";
+import {
+  FileText,
+  Image as ImageIcon,
+  Layers,
+  Loader2,
+  Sparkles,
+} from "lucide-react";
+import { OutputFormat, PortalPreset, SizeUnit } from "@/types/portalfit";
 import { formatBytes, toBytes } from "@/lib/ingest";
+import { PORTAL_PRESETS } from "@/lib/constants";
 
 interface PortalRulesPanelProps {
+  activePresetId: string | null;
+  onApplyPreset: (preset: PortalPreset) => void;
   format: OutputFormat;
   onFormatChange: (format: OutputFormat) => void;
   maxSizeValue: string;
@@ -17,6 +26,12 @@ interface PortalRulesPanelProps {
   onMinSizeValueChange: (value: string) => void;
   minSizeUnit: SizeUnit;
   onMinSizeUnitChange: (unit: SizeUnit) => void;
+  targetWidthPx: string;
+  onTargetWidthPxChange: (value: string) => void;
+  targetHeightPx: string;
+  onTargetHeightPxChange: (value: string) => void;
+  twoOnOne: boolean;
+  onTwoOnOneChange: (value: boolean) => void;
   itemCount: number;
   totalQueueBytes: number;
   isCompressing: boolean;
@@ -26,6 +41,8 @@ interface PortalRulesPanelProps {
 }
 
 export function PortalRulesPanel({
+  activePresetId,
+  onApplyPreset,
   format,
   onFormatChange,
   maxSizeValue,
@@ -38,6 +55,12 @@ export function PortalRulesPanel({
   onMinSizeValueChange,
   minSizeUnit,
   onMinSizeUnitChange,
+  targetWidthPx,
+  onTargetWidthPxChange,
+  targetHeightPx,
+  onTargetHeightPxChange,
+  twoOnOne,
+  onTwoOnOneChange,
   itemCount,
   totalQueueBytes,
   isCompressing,
@@ -52,9 +75,39 @@ export function PortalRulesPanel({
       <div>
         <h2 className="text-sm font-semibold text-slate-800">Portal Rules</h2>
         <p className="text-xs text-slate-500 mt-0.5">
-          Set the exact format and file size limit required by your upload
-          portal.
+          Pick a quick preset or set custom format and file size limits.
         </p>
+      </div>
+
+      {/* Quick Presets */}
+      <div>
+        <span className="block text-xs font-medium text-slate-700 mb-1.5">
+          Quick Presets
+        </span>
+        <div className="grid grid-cols-2 gap-2">
+          {PORTAL_PRESETS.map((preset) => {
+            const isActive = activePresetId === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => onApplyPreset(preset)}
+                className={`rounded-lg border px-2.5 py-2 text-left transition-colors cursor-pointer ${
+                  isActive
+                    ? "border-indigo-600 bg-indigo-50/80 text-indigo-900"
+                    : "border-slate-200 bg-slate-50/60 text-slate-800 hover:border-indigo-300 hover:bg-white"
+                }`}
+              >
+                <div className="text-xs font-semibold leading-tight">
+                  {preset.label}
+                </div>
+                <div className="text-[11px] text-slate-500 mt-0.5 leading-tight">
+                  {preset.description}
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Output Format */}
@@ -95,6 +148,60 @@ export function PortalRulesPanel({
           </p>
         )}
       </div>
+
+      {/* 2-on-1 Page Layout (PDF only) */}
+      {format === "pdf" && (
+        <label className="flex items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2.5 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={twoOnOne}
+            onChange={(e) => onTwoOnOneChange(e.target.checked)}
+            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+          />
+          <div className="text-xs">
+            <div className="flex items-center gap-1.5 font-semibold text-slate-800">
+              <Layers className="h-3.5 w-3.5 text-indigo-600" />
+              <span>2-on-1 Page Layout (ID Front + Back)</span>
+            </div>
+            <p className="text-slate-500 mt-0.5">
+              Places two items per A4 page (e.g., ID front &amp; back on 1 page).
+            </p>
+          </div>
+        </label>
+      )}
+
+      {/* Exact Pixel Dimensions (JPG only) */}
+      {format === "jpg" && (
+        <div>
+          <label className="block text-xs font-medium text-slate-700 mb-1.5">
+            Exact Dimensions (px, optional)
+          </label>
+          <div className="flex items-center gap-2">
+            <input
+              type="number"
+              min="10"
+              placeholder="Width"
+              aria-label="Width in pixels"
+              value={targetWidthPx}
+              onChange={(e) => onTargetWidthPxChange(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            />
+            <span className="text-xs font-semibold text-slate-400">×</span>
+            <input
+              type="number"
+              min="10"
+              placeholder="Height"
+              aria-label="Height in pixels"
+              value={targetHeightPx}
+              onChange={(e) => onTargetHeightPxChange(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            />
+            <span className="text-xs font-medium text-slate-500 shrink-0">
+              px
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* Max File Size */}
       <div>

@@ -9,6 +9,8 @@ import {
   GripVertical,
   FileText,
   Image as ImageIcon,
+  Wand2,
+  Crop,
 } from "lucide-react";
 import { QueueItem } from "@/types/portalfit";
 import { formatBytes } from "@/lib/ingest";
@@ -17,6 +19,8 @@ interface PageQueueProps {
   items: QueueItem[];
   onMove: (fromIndex: number, toIndex: number) => void;
   onRotate: (id: string) => void;
+  onToggleCleanScan: (id: string) => void;
+  onOpenCrop: (id: string) => void;
   onDelete: (id: string) => void;
   onClearAll: () => void;
 }
@@ -25,6 +29,8 @@ export function PageQueue({
   items,
   onMove,
   onRotate,
+  onToggleCleanScan,
+  onOpenCrop,
   onDelete,
   onClearAll,
 }: PageQueueProps) {
@@ -62,9 +68,7 @@ export function PageQueue({
     <div className="rounded-xl border border-slate-200 bg-white shadow-xs">
       <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
         <div className="flex items-center gap-2">
-          <h2 className="text-sm font-semibold text-slate-800">
-            Page Queue
-          </h2>
+          <h2 className="text-sm font-semibold text-slate-800">Page Queue</h2>
           <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
             {items.length} {items.length === 1 ? "item" : "items"}
           </span>
@@ -92,7 +96,7 @@ export function PageQueue({
               onDragOver={(e) => handleDragOver(e, index)}
               onDrop={(e) => handleDrop(e, index)}
               onDragEnd={handleDragEnd}
-              className={`flex items-center gap-3 px-3 py-2.5 transition-colors ${
+              className={`flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 px-3 py-2.5 transition-colors ${
                 dragIndex === index
                   ? "opacity-50 bg-slate-50"
                   : overIndex === index
@@ -117,7 +121,12 @@ export function PageQueue({
                   src={item.previewUrl}
                   alt={item.sourceName}
                   className="max-h-full max-w-full object-contain transition-transform duration-150"
-                  style={{ transform: `rotate(${item.rotation}deg)` }}
+                  style={{
+                    transform: `rotate(${item.rotation}deg)`,
+                    filter: item.cleanScan
+                      ? "contrast(1.25) brightness(1.12)"
+                      : undefined,
+                  }}
                 />
               </div>
 
@@ -140,10 +149,38 @@ export function PageQueue({
                 <p className="mt-0.5 text-xs text-slate-500">
                   {displayW} × {displayH} px • ~{formatBytes(item.originalBytes)}
                   {item.rotation !== 0 ? ` • ${item.rotation}°` : ""}
+                  {item.cleanScan ? " • Clean Scan" : ""}
+                  {item.crop ? " • Cropped" : ""}
                 </p>
               </div>
 
-              <div className="flex items-center gap-1 shrink-0">
+              <div className="flex w-full sm:w-auto items-center justify-end gap-1 pt-1.5 sm:pt-0 border-t border-slate-100/80 sm:border-t-0 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => onToggleCleanScan(item.id)}
+                  title="Clean Scan (brighten paper & boost text contrast)"
+                  aria-pressed={item.cleanScan}
+                  className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                    item.cleanScan
+                      ? "bg-indigo-100 text-indigo-700"
+                      : "text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                  }`}
+                >
+                  <Wand2 className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Clean</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenCrop(item.id)}
+                  title="Crop"
+                  className={`rounded-md p-1.5 transition-colors cursor-pointer ${
+                    item.crop
+                      ? "bg-indigo-100 text-indigo-700"
+                      : "text-slate-500 hover:bg-slate-100 hover:text-indigo-600"
+                  }`}
+                >
+                  <Crop className="h-4 w-4" />
+                </button>
                 <button
                   type="button"
                   onClick={() => onMove(index, index - 1)}

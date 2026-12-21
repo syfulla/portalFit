@@ -8,6 +8,7 @@ export function makeQueueItem(overrides: Partial<QueueItem> = {}): QueueItem {
     pageIndex: 1,
     originalBytes: 204800,
     rotation: 0,
+    cleanScan: false,
     width: 1200,
     height: 1600,
     blob: new Blob(["test"], { type: "image/png" }),

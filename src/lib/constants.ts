@@ -1,4 +1,4 @@
-import type { OutputFormat, SizeUnit } from "../types/portalfit.ts";
+import type { OutputFormat, PortalPreset, SizeUnit } from "../types/portalfit.ts";
 
 export const APP_NAME = "PortalFit";
 export const APP_TAGLINE =
@@ -53,3 +53,40 @@ export const DEFAULT_MAX_SIZE_VALUE = "500";
 export const DEFAULT_MAX_SIZE_UNIT: SizeUnit = "KB";
 export const DEFAULT_MIN_SIZE_UNIT: SizeUnit = "KB";
 export const OUTPUT_FILENAME_PREFIX = "portalfit-output";
+
+export const PORTAL_PRESETS: readonly PortalPreset[] = [
+  {
+    id: "pdf-2mb",
+    label: "Doc PDF < 2 MB",
+    description: "Standard portal document",
+    format: "pdf",
+    maxSizeValue: "2",
+    maxSizeUnit: "MB",
+  },
+  {
+    id: "pdf-500kb",
+    label: "Doc PDF < 500 KB",
+    description: "Strict portal document",
+    format: "pdf",
+    maxSizeValue: "500",
+    maxSizeUnit: "KB",
+  },
+  {
+    id: "passport-600",
+    label: "Passport Photo",
+    description: "JPG 600×600px, < 200 KB",
+    format: "jpg",
+    maxSizeValue: "200",
+    maxSizeUnit: "KB",
+    exactDimensions: { width: "600", height: "600" },
+  },
+  {
+    id: "id-2on1",
+    label: "ID Front + Back",
+    description: "2-on-1 PDF page, < 1 MB",
+    format: "pdf",
+    maxSizeValue: "1",
+    maxSizeUnit: "MB",
+    twoOnOne: true,
+  },
+];

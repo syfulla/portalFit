@@ -152,7 +152,11 @@ export function Dropzone({
           </div>
         </div>
 
-        <div className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 shrink-0">
+        <div
+          className={`${
+            compact ? "hidden sm:inline-flex" : "inline-flex"
+          } items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 shrink-0`}
+        >
           <Clipboard className="h-3.5 w-3.5" />
           <span>Ctrl+V paste</span>
         </div>
