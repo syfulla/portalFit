@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { SeoInfoSection } from "./SeoInfoSection";
+import { FaqAccordion, SeoInfoSection } from "./SeoInfoSection";
 
-describe("SeoInfoSection", () => {
+describe("SeoInfoSection & FaqAccordion", () => {
   it("renders portal overview and FAQ accordion items", () => {
-    render(<SeoInfoSection />);
+    render(
+      <>
+        <SeoInfoSection />
+        <FaqAccordion />
+      </>
+    );
     expect(
       screen.getByRole("heading", {
         name: /Built for Strict Government, Visa, University & Job Portals/i,
