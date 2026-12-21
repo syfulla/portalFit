@@ -1,10 +1,20 @@
-import { QueueItem } from "@/types/portalfit";
+import type {
+  IngestResult,
+  ProgressCallback,
+  QueueItem,
+} from "@/types/portalfit";
 import { PDF_BASE_DPI, PDF_POINTS_PER_INCH, PDF_WORKER_SRC } from "@/lib/constants";
 import { isHeicFile, isPdfFile, isSupportedImage } from "@/lib/fileTypes";
 
 export { formatBytes, toBytes } from "@/lib/format";
 
-function getImageDimensions(blob: Blob): Promise<{ width: number; height: number; url: string }> {
+interface ImageDimensions {
+  width: number;
+  height: number;
+  url: string;
+}
+
+function getImageDimensions(blob: Blob): Promise<ImageDimensions> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(blob);
     const img = new Image();
@@ -50,7 +60,7 @@ async function ingestImageFile(file: File): Promise<QueueItem> {
 
 async function ingestPdfFile(
   file: File,
-  onProgress?: (message: string) => void
+  onProgress?: ProgressCallback
 ): Promise<QueueItem[]> {
   const pdfjs = await import("pdfjs-dist");
   pdfjs.GlobalWorkerOptions.workerSrc = PDF_WORKER_SRC;
@@ -118,8 +128,8 @@ async function ingestPdfFile(
 
 export async function ingestFiles(
   files: File[],
-  onProgress?: (message: string) => void
-): Promise<{ items: QueueItem[]; skipped: string[] }> {
+  onProgress?: ProgressCallback
+): Promise<IngestResult> {
   const items: QueueItem[] = [];
   const skipped: string[] = [];
 

@@ -1,13 +1,14 @@
+import type { JSX } from "react";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { APP_NAME, APP_TAGLINE, PRIVACY_BADGE_TEXT } from "@/lib/constants";
 import { PRESET_PAGES } from "@/lib/seo";
 
-interface HeaderProps {
+export interface HeaderProps {
   activeSlug?: string;
 }
 
-export function Header({ activeSlug }: HeaderProps) {
+export function Header({ activeSlug }: HeaderProps): JSX.Element {
   return (
     <header className="border-b border-slate-200 bg-white">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">

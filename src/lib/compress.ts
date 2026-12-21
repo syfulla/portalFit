@@ -1,8 +1,9 @@
-import { PDFDocument } from "pdf-lib";
-import {
+import { PDFDocument, type PDFImage, type PDFPage } from "pdf-lib";
+import type {
   CompressionResult,
   CompressionTarget,
   ExactDimensions,
+  ProgressCallback,
   QueueItem,
 } from "@/types/portalfit";
 import { toBytes } from "@/lib/format";
@@ -132,13 +133,13 @@ async function renderToJpegBytes(
 }
 
 function drawFittedInSlot(
-  page: ReturnType<PDFDocument["addPage"]>,
-  embeddedImage: Awaited<ReturnType<PDFDocument["embedJpg"]>>,
+  page: PDFPage,
+  embeddedImage: PDFImage,
   slotX: number,
   slotY: number,
   slotW: number,
   slotH: number
-) {
+): void {
   const ratio = Math.min(
     slotW / embeddedImage.width,
     slotH / embeddedImage.height
@@ -240,7 +241,7 @@ async function buildOutputBlob(
 function compressWithWorker(
   items: QueueItem[],
   target: CompressionTarget,
-  onProgress?: (message: string) => void
+  onProgress?: ProgressCallback
 ): Promise<CompressionResult> {
   return new Promise((resolve, reject) => {
     let worker: Worker;
@@ -309,7 +310,7 @@ function compressWithWorker(
 export async function compressQueue(
   items: QueueItem[],
   target: CompressionTarget,
-  onProgress?: (message: string) => void
+  onProgress?: ProgressCallback
 ): Promise<CompressionResult> {
   if (items.length === 0) {
     throw new Error("Add at least one image or PDF page first.");

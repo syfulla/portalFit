@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { WebAppJsonLd } from "@/types/portalfit";
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
@@ -166,7 +167,7 @@ export const defaultMetadata: Metadata = {
   },
 };
 
-export const webAppJsonLd = {
+export const webAppJsonLd: WebAppJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   name: "PortalFit",

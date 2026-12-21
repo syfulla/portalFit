@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type JSX } from "react";
 import { Upload, FilePlus2, Clipboard, Loader2 } from "lucide-react";
 import {
   ACCEPTED_FILE_INPUT,
   SUPPORTED_FORMATS_LABEL,
 } from "@/lib/constants";
 
-interface DropzoneProps {
+export interface DropzoneProps {
   onFilesSelected: (files: File[]) => void;
   isProcessing: boolean;
   statusMessage?: string | null;
@@ -19,7 +19,7 @@ export function Dropzone({
   isProcessing,
   statusMessage,
   compact = false,
-}: DropzoneProps) {
+}: DropzoneProps): JSX.Element {
   const [isDragging, setIsDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 

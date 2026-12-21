@@ -1,3 +1,4 @@
+import type { ProgressCallback } from "../types/portalfit.ts";
 import {
   BINARY_SEARCH_STEPS,
   DPI_STEPS,
@@ -10,6 +11,13 @@ export interface EncodedCandidate<T> {
   bytes: number;
 }
 
+export interface SizeSearchParams<T> {
+  targetMaxBytes: number;
+  targetMinBytes?: number;
+  encodeAt: (dpi: number, quality: number) => Promise<EncodedCandidate<T>>;
+  onProgress?: ProgressCallback;
+}
+
 export interface SizeSearchMatch<T> {
   payload: T;
   bytes: number;
@@ -19,12 +27,9 @@ export interface SizeSearchMatch<T> {
   belowMinWarning: boolean;
 }
 
-export async function findBestFitCandidate<T>(params: {
-  targetMaxBytes: number;
-  targetMinBytes?: number;
-  encodeAt: (dpi: number, quality: number) => Promise<EncodedCandidate<T>>;
-  onProgress?: (message: string) => void;
-}): Promise<SizeSearchMatch<T>> {
+export async function findBestFitCandidate<T>(
+  params: SizeSearchParams<T>
+): Promise<SizeSearchMatch<T>> {
   const { targetMaxBytes, targetMinBytes, encodeAt, onProgress } = params;
 
   let smallestFallback: {

@@ -1,5 +1,6 @@
 "use client";
 
+import type { JSX } from "react";
 import {
   FileText,
   Image as ImageIcon,
@@ -7,11 +8,11 @@ import {
   Loader2,
   Sparkles,
 } from "lucide-react";
-import { OutputFormat, PortalPreset, SizeUnit } from "@/types/portalfit";
+import type { OutputFormat, PortalPreset, SizeUnit } from "@/types/portalfit";
 import { formatBytes, toBytes } from "@/lib/ingest";
 import { PORTAL_PRESETS } from "@/lib/constants";
 
-interface PortalRulesPanelProps {
+export interface PortalRulesPanelProps {
   activePresetId: string | null;
   onApplyPreset: (preset: PortalPreset) => void;
   format: OutputFormat;
@@ -67,7 +68,7 @@ export function PortalRulesPanel({
   isIngesting,
   compressMessage,
   onCompress,
-}: PortalRulesPanelProps) {
+}: PortalRulesPanelProps): JSX.Element {
   const parsedMaxBytes = toBytes(Number(maxSizeValue) || 0, maxSizeUnit);
 
   return (

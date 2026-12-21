@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type JSX } from "react";
 import {
   ArrowUp,
   ArrowDown,
@@ -15,7 +15,7 @@ import {
 import { QueueItem } from "@/types/portalfit";
 import { formatBytes } from "@/lib/ingest";
 
-interface PageQueueProps {
+export interface PageQueueProps {
   items: QueueItem[];
   onMove: (fromIndex: number, toIndex: number) => void;
   onRotate: (id: string) => void;
@@ -33,7 +33,7 @@ export function PageQueue({
   onOpenCrop,
   onDelete,
   onClearAll,
-}: PageQueueProps) {
+}: PageQueueProps): JSX.Element | null {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [overIndex, setOverIndex] = useState<number | null>(null);
 

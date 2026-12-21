@@ -1,3 +1,5 @@
+import type { SizeUnit } from "../types/portalfit.ts";
+
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   const kb = bytes / 1024;
@@ -6,7 +8,7 @@ export function formatBytes(bytes: number): string {
   return `${mb.toFixed(2)} MB`;
 }
 
-export function toBytes(value: number, unit: "KB" | "MB"): number {
+export function toBytes(value: number, unit: SizeUnit): number {
   if (!Number.isFinite(value) || value <= 0) return 0;
   return unit === "MB"
     ? Math.round(value * 1024 * 1024)

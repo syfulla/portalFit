@@ -7,7 +7,7 @@ export const size = {
 
 export const contentType = "image/png";
 
-export default function OpenGraphImage() {
+export default function OpenGraphImage(): ImageResponse {
   return new ImageResponse(
     (
       <div
