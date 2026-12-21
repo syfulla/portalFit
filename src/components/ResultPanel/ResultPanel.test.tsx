@@ -4,12 +4,22 @@ import { ResultPanel } from "./ResultPanel";
 import { makeResult } from "../../../tests/fixtures";
 
 describe("ResultPanel", () => {
-  it("displays Fits limit badge, PDF preview, and calls onDownload", () => {
+  it("displays Fits limit badge, PDF preview, zoom controls, and calls onDownload", () => {
     const onDownload = vi.fn();
     render(<ResultPanel result={makeResult()} onDownload={onDownload} />);
 
     expect(screen.getByText("Fits limit")).toBeInTheDocument();
     expect(screen.getByTitle("Compressed PDF preview")).toBeInTheDocument();
+    expect(screen.getByText("Preview (100%)")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText("Zoom in"));
+    expect(screen.getByText("Preview (150%)")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+    expect(screen.getByText("Preview (100%)")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText("Expand preview"));
+    expect(screen.getByLabelText("Collapse preview")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Download PDF/i }));
     expect(onDownload).toHaveBeenCalledTimes(1);

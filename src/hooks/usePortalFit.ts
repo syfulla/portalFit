@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   CompressionResult,
+  NormalizedCrop,
   OutputFormat,
+  PortalPreset,
   QueueItem,
   RotationAngle,
   SizeUnit,
@@ -16,29 +18,56 @@ import {
   DEFAULT_MIN_SIZE_UNIT,
   DEFAULT_OUTPUT_FORMAT,
   OUTPUT_FILENAME_PREFIX,
+  PORTAL_PRESETS,
   UNSUPPORTED_FILES_HINT,
 } from "@/lib/constants";
 
-export function usePortalFit() {
+export function usePortalFit(initialPresetId?: string) {
+  const initialPreset = initialPresetId
+    ? PORTAL_PRESETS.find((p) => p.id === initialPresetId)
+    : undefined;
+
   const [items, setItems] = useState<QueueItem[]>([]);
   const [isIngesting, setIsIngesting] = useState(false);
   const [ingestMessage, setIngestMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [croppingItemId, setCroppingItemId] = useState<string | null>(null);
 
   // Portal rules state
-  const [format, setFormat] = useState<OutputFormat>(DEFAULT_OUTPUT_FORMAT);
-  const [maxSizeValue, setMaxSizeValue] = useState<string>(DEFAULT_MAX_SIZE_VALUE);
-  const [maxSizeUnit, setMaxSizeUnit] = useState<SizeUnit>(DEFAULT_MAX_SIZE_UNIT);
-  const [showMinSize, setShowMinSize] = useState(false);
-  const [minSizeValue, setMinSizeValue] = useState<string>("");
-  const [minSizeUnit, setMinSizeUnit] = useState<SizeUnit>(DEFAULT_MIN_SIZE_UNIT);
+  const [activePresetId, setActivePresetId] = useState<string | null>(
+    initialPreset?.id ?? null
+  );
+  const [format, setFormat] = useState<OutputFormat>(
+    initialPreset?.format ?? DEFAULT_OUTPUT_FORMAT
+  );
+  const [maxSizeValue, setMaxSizeValue] = useState<string>(
+    initialPreset?.maxSizeValue ?? DEFAULT_MAX_SIZE_VALUE
+  );
+  const [maxSizeUnit, setMaxSizeUnit] = useState<SizeUnit>(
+    initialPreset?.maxSizeUnit ?? DEFAULT_MAX_SIZE_UNIT
+  );
+  const [showMinSize, setShowMinSize] = useState(
+    Boolean(initialPreset?.minSizeValue)
+  );
+  const [minSizeValue, setMinSizeValue] = useState<string>(
+    initialPreset?.minSizeValue ?? ""
+  );
+  const [minSizeUnit, setMinSizeUnit] = useState<SizeUnit>(
+    initialPreset?.minSizeUnit ?? DEFAULT_MIN_SIZE_UNIT
+  );
+  const [targetWidthPx, setTargetWidthPx] = useState<string>(
+    initialPreset?.exactDimensions?.width ?? ""
+  );
+  const [targetHeightPx, setTargetHeightPx] = useState<string>(
+    initialPreset?.exactDimensions?.height ?? ""
+  );
+  const [twoOnOne, setTwoOnOne] = useState(Boolean(initialPreset?.twoOnOne));
 
   // Compression state
   const [isCompressing, setIsCompressing] = useState(false);
   const [compressMessage, setCompressMessage] = useState<string | null>(null);
   const [result, setResult] = useState<CompressionResult | null>(null);
 
-  // Track object URLs for cleanup on unmount
   const itemsRef = useRef<QueueItem[]>([]);
   const resultUrlRef = useRef<string | null>(null);
 
@@ -67,6 +96,34 @@ export function usePortalFit() {
       return null;
     });
   }, []);
+
+  const applyPreset = useCallback(
+    (preset: PortalPreset) => {
+      setActivePresetId(preset.id);
+      setFormat(preset.format);
+      setMaxSizeValue(preset.maxSizeValue);
+      setMaxSizeUnit(preset.maxSizeUnit);
+      if (preset.minSizeValue) {
+        setShowMinSize(true);
+        setMinSizeValue(preset.minSizeValue);
+        setMinSizeUnit(preset.minSizeUnit ?? "KB");
+      } else {
+        setShowMinSize(false);
+        setMinSizeValue("");
+      }
+      if (preset.exactDimensions) {
+        setTargetWidthPx(preset.exactDimensions.width);
+        setTargetHeightPx(preset.exactDimensions.height);
+      } else {
+        setTargetWidthPx("");
+        setTargetHeightPx("");
+      }
+      setTwoOnOne(Boolean(preset.twoOnOne));
+      setError(null);
+      clearResult();
+    },
+    [clearResult]
+  );
 
   const handleFilesSelected = useCallback(
     async (files: File[]) => {
@@ -133,6 +190,28 @@ export function usePortalFit() {
     [clearResult]
   );
 
+  const handleToggleCleanScan = useCallback(
+    (id: string) => {
+      setItems((prev) =>
+        prev.map((item) =>
+          item.id === id ? { ...item, cleanScan: !item.cleanScan } : item
+        )
+      );
+      clearResult();
+    },
+    [clearResult]
+  );
+
+  const handleSaveCrop = useCallback(
+    (id: string, crop: NormalizedCrop | undefined) => {
+      setItems((prev) =>
+        prev.map((item) => (item.id === id ? { ...item, crop } : item))
+      );
+      clearResult();
+    },
+    [clearResult]
+  );
+
   const handleDelete = useCallback(
     (id: string) => {
       setItems((prev) => {
@@ -140,9 +219,10 @@ export function usePortalFit() {
         if (target) URL.revokeObjectURL(target.previewUrl);
         return prev.filter((i) => i.id !== id);
       });
+      if (croppingItemId === id) setCroppingItemId(null);
       clearResult();
     },
-    [clearResult]
+    [clearResult, croppingItemId]
   );
 
   const handleClearAll = useCallback(() => {
@@ -150,6 +230,7 @@ export function usePortalFit() {
       URL.revokeObjectURL(item.previewUrl);
     }
     setItems([]);
+    setCroppingItemId(null);
     clearResult();
     setError(null);
   }, [items, clearResult]);
@@ -174,6 +255,20 @@ export function usePortalFit() {
       return;
     }
 
+    let exactDimensions: { width: number; height: number } | undefined;
+    if (
+      format === "jpg" &&
+      (targetWidthPx.trim() !== "" || targetHeightPx.trim() !== "")
+    ) {
+      const w = Math.round(Number(targetWidthPx));
+      const h = Math.round(Number(targetHeightPx));
+      if (!Number.isFinite(w) || !Number.isFinite(h) || w < 10 || h < 10) {
+        setError("Enter both width and height (at least 10 px) for JPG resize.");
+        return;
+      }
+      exactDimensions = { width: w, height: h };
+    }
+
     clearResult();
     setIsCompressing(true);
     setCompressMessage("Starting compression...");
@@ -186,6 +281,8 @@ export function usePortalFit() {
           maxSizeUnit,
           minSizeValue: parsedMin,
           minSizeUnit,
+          exactDimensions,
+          twoOnOne: format === "pdf" && twoOnOne,
         },
         (msg) => setCompressMessage(msg)
       );
@@ -205,6 +302,9 @@ export function usePortalFit() {
     minSizeUnit,
     minSizeValue,
     showMinSize,
+    targetHeightPx,
+    targetWidthPx,
+    twoOnOne,
   ]);
 
   const handleDownload = useCallback(() => {
@@ -218,6 +318,7 @@ export function usePortalFit() {
   }, [result]);
 
   const totalQueueBytes = items.reduce((sum, i) => sum + i.originalBytes, 0);
+  const croppingItem = items.find((i) => i.id === croppingItemId) ?? null;
 
   return {
     items,
@@ -225,18 +326,23 @@ export function usePortalFit() {
     isIngesting,
     ingestMessage,
     error,
+    activePresetId,
+    applyPreset,
     format,
     setFormat: (next: OutputFormat) => {
+      setActivePresetId(null);
       setFormat(next);
       clearResult();
     },
     maxSizeValue,
     setMaxSizeValue: (next: string) => {
+      setActivePresetId(null);
       setMaxSizeValue(next);
       clearResult();
     },
     maxSizeUnit,
     setMaxSizeUnit: (next: SizeUnit) => {
+      setActivePresetId(null);
       setMaxSizeUnit(next);
       clearResult();
     },
@@ -244,20 +350,45 @@ export function usePortalFit() {
     toggleMinSize: () => setShowMinSize((prev) => !prev),
     minSizeValue,
     setMinSizeValue: (next: string) => {
+      setActivePresetId(null);
       setMinSizeValue(next);
       clearResult();
     },
     minSizeUnit,
     setMinSizeUnit: (next: SizeUnit) => {
+      setActivePresetId(null);
       setMinSizeUnit(next);
       clearResult();
     },
+    targetWidthPx,
+    setTargetWidthPx: (next: string) => {
+      setActivePresetId(null);
+      setTargetWidthPx(next);
+      clearResult();
+    },
+    targetHeightPx,
+    setTargetHeightPx: (next: string) => {
+      setActivePresetId(null);
+      setTargetHeightPx(next);
+      clearResult();
+    },
+    twoOnOne,
+    setTwoOnOne: (next: boolean) => {
+      setActivePresetId(null);
+      setTwoOnOne(next);
+      clearResult();
+    },
+    croppingItem,
+    openCrop: (id: string) => setCroppingItemId(id),
+    closeCrop: () => setCroppingItemId(null),
     isCompressing,
     compressMessage,
     result,
     handleFilesSelected,
     handleMove,
     handleRotate,
+    handleToggleCleanScan,
+    handleSaveCrop,
     handleDelete,
     handleClearAll,
     handleCompress,

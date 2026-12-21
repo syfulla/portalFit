@@ -3,10 +3,15 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { PortalRulesPanel } from "./PortalRulesPanel";
 
 describe("PortalRulesPanel", () => {
-  it("disables Fit & Compress when queue is empty and enables it when items exist", () => {
+  it("disables Fit & Compress when empty, applies presets, and shows format-specific controls", () => {
     const onCompress = vi.fn();
+    const onApplyPreset = vi.fn();
+    const onTwoOnOneChange = vi.fn();
+
     const { rerender } = render(
       <PortalRulesPanel
+        activePresetId={null}
+        onApplyPreset={onApplyPreset}
         format="pdf"
         onFormatChange={vi.fn()}
         maxSizeValue="500"
@@ -19,6 +24,12 @@ describe("PortalRulesPanel", () => {
         onMinSizeValueChange={vi.fn()}
         minSizeUnit="KB"
         onMinSizeUnitChange={vi.fn()}
+        targetWidthPx=""
+        onTargetWidthPxChange={vi.fn()}
+        targetHeightPx=""
+        onTargetHeightPxChange={vi.fn()}
+        twoOnOne={false}
+        onTwoOnOneChange={onTwoOnOneChange}
         itemCount={0}
         totalQueueBytes={0}
         isCompressing={false}
@@ -31,9 +42,17 @@ describe("PortalRulesPanel", () => {
     expect(
       screen.getByRole("button", { name: /Fit & Compress/i })
     ).toBeDisabled();
+    expect(
+      screen.getByText(/2-on-1 Page Layout \(ID Front \+ Back\)/i)
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("Passport Photo"));
+    expect(onApplyPreset).toHaveBeenCalledTimes(1);
 
     rerender(
       <PortalRulesPanel
+        activePresetId="passport-600"
+        onApplyPreset={onApplyPreset}
         format="jpg"
         onFormatChange={vi.fn()}
         maxSizeValue="200"
@@ -46,6 +65,12 @@ describe("PortalRulesPanel", () => {
         onMinSizeValueChange={vi.fn()}
         minSizeUnit="KB"
         onMinSizeUnitChange={vi.fn()}
+        targetWidthPx="600"
+        onTargetWidthPxChange={vi.fn()}
+        targetHeightPx="600"
+        onTargetHeightPxChange={vi.fn()}
+        twoOnOne={false}
+        onTwoOnOneChange={onTwoOnOneChange}
         itemCount={3}
         totalQueueBytes={1024 * 1024}
         isCompressing={false}
@@ -55,6 +80,8 @@ describe("PortalRulesPanel", () => {
       />
     );
 
+    expect(screen.getByLabelText("Width in pixels")).toHaveValue(600);
+    expect(screen.getByLabelText("Height in pixels")).toHaveValue(600);
     expect(
       screen.getByText(/JPG outputs only the first item in your queue/i)
     ).toBeInTheDocument();

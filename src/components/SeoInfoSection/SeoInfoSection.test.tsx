@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { SeoInfoSection } from "./SeoInfoSection";
 
 describe("SeoInfoSection", () => {
-  it("renders portal overview and FAQ headings", () => {
+  it("renders portal overview and FAQ accordion items", () => {
     render(<SeoInfoSection />);
     expect(
       screen.getByRole("heading", {
@@ -12,6 +12,9 @@ describe("SeoInfoSection", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: /Frequently Asked Questions/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Do my files ever leave my device?")
     ).toBeInTheDocument();
   });
 });
