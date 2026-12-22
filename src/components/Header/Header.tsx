@@ -14,7 +14,7 @@ export function Header({ activeSlug }: HeaderProps): JSX.Element {
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5 group">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white font-bold text-base shadow-xs">
-            P
+            F
           </div>
           <div>
             <span className="block text-lg font-bold tracking-tight text-slate-900 leading-none group-hover:text-indigo-700 transition-colors">

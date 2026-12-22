@@ -1,6 +1,6 @@
 import type { OutputFormat, PortalPreset, SizeUnit } from "../types/portalfit.ts";
 
-export const APP_NAME = "PortalFit";
+export const APP_NAME = "FitForPortal";
 export const APP_TAGLINE =
   "Exact-size PDF & photo compressor for strict upload portals";
 export const PRIVACY_BADGE_TEXT =
@@ -52,7 +52,7 @@ export const DEFAULT_OUTPUT_FORMAT: OutputFormat = "pdf";
 export const DEFAULT_MAX_SIZE_VALUE = "500";
 export const DEFAULT_MAX_SIZE_UNIT: SizeUnit = "KB";
 export const DEFAULT_MIN_SIZE_UNIT: SizeUnit = "KB";
-export const OUTPUT_FILENAME_PREFIX = "portalfit-output";
+export const OUTPUT_FILENAME_PREFIX = "fitforportal-output";
 
 export const PORTAL_PRESETS: readonly PortalPreset[] = [
   {
@@ -89,4 +89,28 @@ export const PORTAL_PRESETS: readonly PortalPreset[] = [
     maxSizeUnit: "MB",
     twoOnOne: true,
   },
+];
+
+export const EXTRA_TOOL_PRESETS: readonly PortalPreset[] = [
+  {
+    id: "jpg-200kb",
+    label: "JPG < 200 KB",
+    description: "Compressed JPG under 200 KB",
+    format: "jpg",
+    maxSizeValue: "200",
+    maxSizeUnit: "KB",
+  },
+  {
+    id: "jpg-to-pdf",
+    label: "JPG to PDF",
+    description: "Convert images to PDF < 500 KB",
+    format: "pdf",
+    maxSizeValue: "500",
+    maxSizeUnit: "KB",
+  },
+];
+
+export const ALL_PRESETS: readonly PortalPreset[] = [
+  ...PORTAL_PRESETS,
+  ...EXTRA_TOOL_PRESETS,
 ];

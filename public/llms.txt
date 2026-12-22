@@ -1,4 +1,4 @@
-# PortalFit
+# FitForPortal
 
 > 100% client-side Next.js web utility that compresses photos and PDFs to fit strict portal upload limits (KB/MB file size) with zero server uploads, no login, and no watermarks.
 
@@ -15,6 +15,8 @@
 - Compress PDF Under 500 KB: `/compress-pdf-under-500kb`
 - Passport Photo Resizer (600×600 px, < 200 KB): `/passport-photo-resizer`
 - ID Card Front & Back on 1 PDF Page (< 1 MB): `/id-card-front-back-pdf`
+- Compress JPG Under 200 KB: `/compress-jpg-under-200kb`
+- Convert JPG to PDF Under 500 KB: `/jpg-to-pdf`
 - About & FAQ: `/about`
 - Sitemap: `/sitemap.xml`
 - Robots: `/robots.txt`

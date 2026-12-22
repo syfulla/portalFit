@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import type { WebAppJsonLd } from "@/types/portalfit";
+import type { FaqItem, WebAppJsonLd } from "@/types/portalfit";
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-  "https://portalfit.app";
+  "https://fitforportal.com";
 
-const title = "PortalFit — Exact-Size PDF & Photo Compressor (100% In-Browser)";
+const title = "FitForPortal — Exact-Size PDF & Photo Compressor (100% In-Browser)";
 const description =
   "Compress photos and PDFs to target strict KB/MB portal upload limits in your browser. Supports JPG, PNG, WebP, HEIC, and multi-page PDFs with zero server uploads and no watermarks.";
 
@@ -89,6 +89,40 @@ export const PRESET_PAGES: readonly PresetPageConfig[] = [
       "ID PDF under 1MB",
     ],
   },
+  {
+    slug: "compress-jpg-under-200kb",
+    presetId: "jpg-200kb",
+    navLabel: "JPG < 200 KB",
+    h1: "Compress JPG Under 200 KB",
+    subtitle:
+      "Shrink JPG, PNG, WebP, or HEIC photos to stay under a strict 200 KB limit — 100% in your browser.",
+    title: "Compress JPG Under 200 KB (No Upload, Exact Size)",
+    description:
+      "Compress any photo under 200 KB locally in your browser. Supports JPG, PNG, WebP, and HEIC with binary-search quality targeting and zero watermarks.",
+    keywords: [
+      "compress jpg under 200kb",
+      "compress image to 200kb",
+      "reduce jpg size under 200kb",
+      "no upload image compressor",
+    ],
+  },
+  {
+    slug: "jpg-to-pdf",
+    presetId: "jpg-to-pdf",
+    navLabel: "JPG to PDF",
+    h1: "Convert JPG to PDF Under 500 KB",
+    subtitle:
+      "Turn one or more JPG, PNG, or HEIC photos into a single size-fitted PDF in seconds.",
+    title: "Convert JPG to PDF Under 500 KB (Free, In-Browser)",
+    description:
+      "Convert JPG, PNG, WebP, and HEIC images into a combined PDF under 500 KB without uploading files to any server. Reorder, rotate, and Clean Scan included.",
+    keywords: [
+      "convert jpg to pdf under 500kb",
+      "jpg to pdf compressor",
+      "combine images to pdf under 500kb",
+      "client-side jpg to pdf",
+    ],
+  },
 ];
 
 export function getPresetPageBySlug(
@@ -109,7 +143,7 @@ export function getPresetPageMetadata(config: PresetPageConfig): Metadata {
     openGraph: {
       type: "website",
       url,
-      siteName: "PortalFit",
+      siteName: "FitForPortal",
       title: config.title,
       description: config.description,
       locale: "en_US",
@@ -126,7 +160,7 @@ export const defaultMetadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: title,
-    template: "%s | PortalFit",
+    template: "%s | FitForPortal",
   },
   description,
   keywords: [
@@ -170,7 +204,7 @@ export const defaultMetadata: Metadata = {
 export const webAppJsonLd: WebAppJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  name: "PortalFit",
+  name: "FitForPortal",
   url: SITE_URL,
   description,
   applicationCategory: "UtilitiesApplication",
@@ -188,3 +222,29 @@ export const webAppJsonLd: WebAppJsonLd = {
     "Clean Scan filter, manual crop, exact pixel resize, and 2-on-1 ID layout",
   ],
 };
+
+export function buildFaqJsonLd(items: readonly FaqItem[]): {
+  "@context": "https://schema.org";
+  "@type": "FAQPage";
+  mainEntity: Array<{
+    "@type": "Question";
+    name: string;
+    acceptedAnswer: {
+      "@type": "Answer";
+      text: string;
+    };
+  }>;
+} {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  };
+}

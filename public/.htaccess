@@ -1,4 +1,4 @@
-# PortalFit cPanel / LiteSpeed Configuration
+# FitForPortal cPanel / LiteSpeed Configuration
 # Automatically copied into out/.htaccess on `npm run build`
 
 ErrorDocument 404 /404.html

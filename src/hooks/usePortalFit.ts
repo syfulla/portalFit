@@ -13,12 +13,12 @@ import {
 import { ingestFiles } from "@/lib/ingest";
 import { compressQueue } from "@/lib/compress";
 import {
+  ALL_PRESETS,
   DEFAULT_MAX_SIZE_UNIT,
   DEFAULT_MAX_SIZE_VALUE,
   DEFAULT_MIN_SIZE_UNIT,
   DEFAULT_OUTPUT_FORMAT,
   OUTPUT_FILENAME_PREFIX,
-  PORTAL_PRESETS,
   UNSUPPORTED_FILES_HINT,
 } from "@/lib/constants";
 
@@ -67,7 +67,7 @@ export interface UsePortalFitReturn {
 
 export function usePortalFit(initialPresetId?: string): UsePortalFitReturn {
   const initialPreset = initialPresetId
-    ? PORTAL_PRESETS.find((p) => p.id === initialPresetId)
+    ? ALL_PRESETS.find((p) => p.id === initialPresetId)
     : undefined;
 
   const [items, setItems] = useState<QueueItem[]>([]);

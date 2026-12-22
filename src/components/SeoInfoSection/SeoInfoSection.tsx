@@ -9,7 +9,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
       "No. All PDF rendering, HEIC conversion, and image compression run locally in your browser using HTML5 Canvas, pdf.js, and pdf-lib. Nothing is uploaded to any server.",
   },
   {
-    question: "How does PortalFit hit a strict KB or MB limit?",
+    question: "How does FitForPortal hit a strict KB or MB limit?",
     answer:
       "It binary-searches JPEG quality from 95% down to 15% and steps down resolution (150 → 110 → 85 DPI) only when needed, packing the highest quality result that stays under your limit.",
   },

@@ -75,20 +75,17 @@ export function PortalFitWorkspace({
       <Header activeSlug={activeSlug} />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
-        {heading ? (
-          <div className={`mb-5 ${isEmpty ? "mx-auto max-w-2xl text-center" : ""}`}>
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-              {heading}
-            </h1>
-            {subheading && (
-              <p className="mt-1 text-sm text-slate-600">{subheading}</p>
-            )}
-          </div>
-        ) : (
-          <h1 className="sr-only">
-            PortalFit — Exact-Size PDF &amp; Photo Compressor
+        <div
+          className={`mb-5 ${isEmpty ? "mx-auto max-w-2xl text-center" : ""}`}
+        >
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+            {heading ?? "Compress PDFs & Photos to Exact Portal Limits"}
           </h1>
-        )}
+          <p className="mt-1 text-sm text-slate-600">
+            {subheading ??
+              "Target strict KB or MB upload sizes — 100% private in your browser."}
+          </p>
+        </div>
 
         {error && (
           <div
