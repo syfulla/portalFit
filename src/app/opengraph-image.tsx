@@ -45,7 +45,7 @@ export default function OpenGraphImage(): ImageResponse {
               fontWeight: 700,
             }}
           >
-            P
+            F
           </div>
           <span
             style={{
@@ -54,7 +54,7 @@ export default function OpenGraphImage(): ImageResponse {
               color: "#0f172a",
             }}
           >
-            PortalFit
+            FitForPortal
           </span>
         </div>
 

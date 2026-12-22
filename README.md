@@ -1,6 +1,6 @@
-# PortalFit
+# FitForPortal
 
-**PortalFit** is a 100% client-side Next.js utility that compresses photos and PDFs to fit strict portal upload limits (KB/MB file size) with zero server uploads, no login, and no watermarks.
+**FitForPortal** is a 100% client-side Next.js utility that compresses photos and PDFs to fit strict portal upload limits (KB/MB file size) with zero server uploads, no login, and no watermarks.
 
 ## Features (Phase 1)
 - **Zero-Upload Privacy:** All processing runs locally in the browser using HTML5 `<canvas>`, `pdfjs-dist` (with a local worker in `public/pdf.worker.min.mjs`), `pdf-lib`, and `heic2any`.
